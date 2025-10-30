@@ -19,16 +19,29 @@ import (
 	"net/url"
 )
 
-
 type TrustedContentResolverAPI interface {
 
 	/*
-	ResolveTrustList Verification result based on issuer & trust scheme pointers
+		ResolveCheqdCredential Verification result based on issuer & trust scheme pointers
 
-	Returns a Verification result from TCR
+		Returns a Verification result from TCR
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@return ApiResolveTrustListRequest
+		@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+		@return ApiResolveCheqdCredentialRequest
+	*/
+	ResolveCheqdCredential(ctx context.Context) ApiResolveCheqdCredentialRequest
+
+	// ResolveCheqdCredentialExecute executes the request
+	//  @return CheqdResponse
+	ResolveCheqdCredentialExecute(r ApiResolveCheqdCredentialRequest) (*CheqdResponse, *http.Response, error)
+
+	/*
+		ResolveTrustList Verification result based on issuer & trust scheme pointers
+
+		Returns a Verification result from TCR
+
+		@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+		@return ApiResolveTrustListRequest
 	*/
 	ResolveTrustList(ctx context.Context) ApiResolveTrustListRequest
 
@@ -37,12 +50,12 @@ type TrustedContentResolverAPI interface {
 	ResolveTrustListExecute(r ApiResolveTrustListRequest) (*ResolveResponse, *http.Response, error)
 
 	/*
-	ValidateTrustList Validation result based on /resolve output
+		ValidateTrustList Validation result based on /resolve output
 
-	Returns a Validation result from TCR
+		Returns a Validation result from TCR
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@return ApiValidateTrustListRequest
+		@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+		@return ApiValidateTrustListRequest
 	*/
 	ValidateTrustList(ctx context.Context) ApiValidateTrustListRequest
 
@@ -54,9 +67,164 @@ type TrustedContentResolverAPI interface {
 // TrustedContentResolverAPIService TrustedContentResolverAPI service
 type TrustedContentResolverAPIService service
 
+type ApiResolveCheqdCredentialRequest struct {
+	ctx          context.Context
+	ApiService   TrustedContentResolverAPI
+	cheqdRequest *CheqdRequest
+}
+
+// Verification params
+func (r ApiResolveCheqdCredentialRequest) CheqdRequest(cheqdRequest CheqdRequest) ApiResolveCheqdCredentialRequest {
+	r.cheqdRequest = &cheqdRequest
+	return r
+}
+
+func (r ApiResolveCheqdCredentialRequest) Execute() (*CheqdResponse, *http.Response, error) {
+	return r.ApiService.ResolveCheqdCredentialExecute(r)
+}
+
+/*
+ResolveCheqdCredential Verification result based on issuer & trust scheme pointers
+
+Returns a Verification result from TCR
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiResolveCheqdCredentialRequest
+*/
+func (a *TrustedContentResolverAPIService) ResolveCheqdCredential(ctx context.Context) ApiResolveCheqdCredentialRequest {
+	return ApiResolveCheqdCredentialRequest{
+		ApiService: a,
+		ctx:        ctx,
+	}
+}
+
+// Execute executes the request
+//
+//	@return CheqdResponse
+func (a *TrustedContentResolverAPIService) ResolveCheqdCredentialExecute(r ApiResolveCheqdCredentialRequest) (*CheqdResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *CheqdResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TrustedContentResolverAPIService.ResolveCheqdCredential")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/resolve-cheqd"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.cheqdRequest == nil {
+		return localVarReturnValue, nil, reportError("cheqdRequest is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.cheqdRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 502 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 510 {
+			var v Error
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiResolveTrustListRequest struct {
-	ctx context.Context
-	ApiService TrustedContentResolverAPI
+	ctx            context.Context
+	ApiService     TrustedContentResolverAPI
 	resolveRequest *ResolveRequest
 }
 
@@ -75,24 +243,25 @@ ResolveTrustList Verification result based on issuer & trust scheme pointers
 
 Returns a Verification result from TCR
 
- @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiResolveTrustListRequest
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiResolveTrustListRequest
 */
 func (a *TrustedContentResolverAPIService) ResolveTrustList(ctx context.Context) ApiResolveTrustListRequest {
 	return ApiResolveTrustListRequest{
 		ApiService: a,
-		ctx: ctx,
+		ctx:        ctx,
 	}
 }
 
 // Execute executes the request
-//  @return ResolveResponse
+//
+//	@return ResolveResponse
 func (a *TrustedContentResolverAPIService) ResolveTrustListExecute(r ApiResolveTrustListRequest) (*ResolveResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = http.MethodPost
-		localVarPostBody     interface{}
-		formFiles            []formFile
-		localVarReturnValue  *ResolveResponse
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ResolveResponse
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TrustedContentResolverAPIService.ResolveTrustList")
@@ -157,8 +326,8 @@ func (a *TrustedContentResolverAPIService) ResolveTrustListExecute(r ApiResolveT
 				newErr.error = err.Error()
 				return localVarReturnValue, localVarHTTPResponse, newErr
 			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
@@ -168,8 +337,8 @@ func (a *TrustedContentResolverAPIService) ResolveTrustListExecute(r ApiResolveT
 				newErr.error = err.Error()
 				return localVarReturnValue, localVarHTTPResponse, newErr
 			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 502 {
@@ -179,8 +348,8 @@ func (a *TrustedContentResolverAPIService) ResolveTrustListExecute(r ApiResolveT
 				newErr.error = err.Error()
 				return localVarReturnValue, localVarHTTPResponse, newErr
 			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 510 {
@@ -190,8 +359,8 @@ func (a *TrustedContentResolverAPIService) ResolveTrustListExecute(r ApiResolveT
 				newErr.error = err.Error()
 				return localVarReturnValue, localVarHTTPResponse, newErr
 			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -209,8 +378,8 @@ func (a *TrustedContentResolverAPIService) ResolveTrustListExecute(r ApiResolveT
 }
 
 type ApiValidateTrustListRequest struct {
-	ctx context.Context
-	ApiService TrustedContentResolverAPI
+	ctx             context.Context
+	ApiService      TrustedContentResolverAPI
 	validateRequest *ValidateRequest
 }
 
@@ -229,24 +398,25 @@ ValidateTrustList Validation result based on /resolve output
 
 Returns a Validation result from TCR
 
- @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiValidateTrustListRequest
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiValidateTrustListRequest
 */
 func (a *TrustedContentResolverAPIService) ValidateTrustList(ctx context.Context) ApiValidateTrustListRequest {
 	return ApiValidateTrustListRequest{
 		ApiService: a,
-		ctx: ctx,
+		ctx:        ctx,
 	}
 }
 
 // Execute executes the request
-//  @return ValidateResponse
+//
+//	@return ValidateResponse
 func (a *TrustedContentResolverAPIService) ValidateTrustListExecute(r ApiValidateTrustListRequest) (*ValidateResponse, *http.Response, error) {
 	var (
-		localVarHTTPMethod   = http.MethodPost
-		localVarPostBody     interface{}
-		formFiles            []formFile
-		localVarReturnValue  *ValidateResponse
+		localVarHTTPMethod  = http.MethodPost
+		localVarPostBody    interface{}
+		formFiles           []formFile
+		localVarReturnValue *ValidateResponse
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "TrustedContentResolverAPIService.ValidateTrustList")
@@ -311,8 +481,8 @@ func (a *TrustedContentResolverAPIService) ValidateTrustListExecute(r ApiValidat
 				newErr.error = err.Error()
 				return localVarReturnValue, localVarHTTPResponse, newErr
 			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
@@ -322,8 +492,8 @@ func (a *TrustedContentResolverAPIService) ValidateTrustListExecute(r ApiValidat
 				newErr.error = err.Error()
 				return localVarReturnValue, localVarHTTPResponse, newErr
 			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 510 {
@@ -333,8 +503,8 @@ func (a *TrustedContentResolverAPIService) ValidateTrustListExecute(r ApiValidat
 				newErr.error = err.Error()
 				return localVarReturnValue, localVarHTTPResponse, newErr
 			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
+			newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+			newErr.model = v
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}

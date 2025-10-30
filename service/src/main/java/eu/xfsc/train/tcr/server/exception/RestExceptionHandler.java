@@ -70,6 +70,17 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     log.info("handleDidException; DID error: {}", exception.getMessage());
     return new ResponseEntity<>(new Error("did_error", exception.getMessage()), NOT_EXTENDED);
   }
+  
+  /**
+	 * @param exception
+	 * @return
+	 */
+	@ExceptionHandler({ VerificationException.class })
+	protected ResponseEntity<Error> handleVerificationException(VerificationException exception) {
+		log.info("handleDidException; DID error: {}", exception.getMessage());
+		return new ResponseEntity<>(new Error("verfication_error", exception.getMessage()), NOT_EXTENDED);
+	}
+
 
   /**
    * Method handles any other Runtime Exception.

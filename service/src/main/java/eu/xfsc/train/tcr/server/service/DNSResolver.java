@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -39,7 +40,9 @@ import org.xbill.DNS.Type;
 import org.xbill.DNS.URIRecord;
 import org.xbill.DNS.dnssec.ValidatingResolver;
 
+import eu.xfsc.train.tcr.api.generated.model.ResolvedPointer;
 import eu.xfsc.train.tcr.server.exception.DnsException;
+import eu.xfsc.train.tcr.server.model.DNSVerificationResult;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
@@ -232,5 +235,26 @@ public class DNSResolver implements HealthIndicator {
 		}
 		return uri;
 	}
+	
+public DNSVerificationResult dnsResolverResult(List<String>trustPointer) {
+		
+		Set<String> resolved = new HashSet<>();
+		AtomicBoolean dnsStatus = new AtomicBoolean(true);
+		trustPointer.forEach(ptr -> {
+			ResolvedPointer rePtr = new ResolvedPointer().pointer(ptr);
+			try {
+				Collection<String> dids = this.resolveDomain(ptr);
+				rePtr.setDids(new ArrayList<>(dids));
+				resolved.addAll(dids);
+			} catch (Throwable ex) {
+				dnsStatus.set(false);
+				log.warn("resolveTrustList; error processing PTR {}", ptr, ex);
+				//rePtr.setError(new Error("dns_error", ex.getMessage()));
+			}
+		});
+		
+		return new DNSVerificationResult(resolved, dnsStatus);
+	}
+
 
 }

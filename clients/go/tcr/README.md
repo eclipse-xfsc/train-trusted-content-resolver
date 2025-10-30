@@ -77,12 +77,15 @@ All URIs are relative to *https://tcr.train.xfsc.dev/tcr/v1*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*TrustedContentResolverAPI* | [**ResolveCheqdCredential**](docs/TrustedContentResolverAPI.md#resolvecheqdcredential) | **Post** /resolve-cheqd | Verification result based on issuer &amp; trust scheme pointers
 *TrustedContentResolverAPI* | [**ResolveTrustList**](docs/TrustedContentResolverAPI.md#resolvetrustlist) | **Post** /resolve | Verification result based on issuer &amp; trust scheme pointers
 *TrustedContentResolverAPI* | [**ValidateTrustList**](docs/TrustedContentResolverAPI.md#validatetrustlist) | **Post** /validate | Validation result based on /resolve output
 
 
 ## Documentation For Models
 
+ - [CheqdRequest](docs/CheqdRequest.md)
+ - [CheqdResponse](docs/CheqdResponse.md)
  - [Error](docs/Error.md)
  - [KnownServiceEndpointType](docs/KnownServiceEndpointType.md)
  - [ResolveRequest](docs/ResolveRequest.md)
@@ -93,6 +96,7 @@ Class | Method | HTTP request | Description
  - [ResolvedTrustList](docs/ResolvedTrustList.md)
  - [ValidateRequest](docs/ValidateRequest.md)
  - [ValidateResponse](docs/ValidateResponse.md)
+ - [VerificationResult](docs/VerificationResult.md)
 
 
 ## Documentation For Authorization
