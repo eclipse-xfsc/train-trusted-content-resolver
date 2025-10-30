@@ -4,9 +4,76 @@ All URIs are relative to *https://tcr.train.xfsc.dev/tcr/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**ResolveCheqdCredential**](TrustedContentResolverAPI.md#ResolveCheqdCredential) | **Post** /resolve-cheqd | Verification result based on issuer &amp; trust scheme pointers
 [**ResolveTrustList**](TrustedContentResolverAPI.md#ResolveTrustList) | **Post** /resolve | Verification result based on issuer &amp; trust scheme pointers
 [**ValidateTrustList**](TrustedContentResolverAPI.md#ValidateTrustList) | **Post** /validate | Validation result based on /resolve output
 
+
+
+## ResolveCheqdCredential
+
+> CheqdResponse ResolveCheqdCredential(ctx).CheqdRequest(cheqdRequest).Execute()
+
+Verification result based on issuer & trust scheme pointers
+
+
+
+### Example
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "os"
+    openapiclient "gitlab.eclipse.org/eclipse/xfsc/train/trusted-content-resolver/clients/go/tcr"
+)
+
+func main() {
+    cheqdRequest := *openapiclient.NewCheqdRequest("Issuer_example", []string{"Type_example"}, "Termsofuse_example", "ParentAccreditation_example", []string{"DNSTrustFrameworkPointers_example"}) // CheqdRequest | Verification params
+
+    configuration := openapiclient.NewConfiguration()
+    apiClient := openapiclient.NewAPIClient(configuration)
+    resp, r, err := apiClient.TrustedContentResolverAPI.ResolveCheqdCredential(context.Background()).CheqdRequest(cheqdRequest).Execute()
+    if err != nil {
+        fmt.Fprintf(os.Stderr, "Error when calling `TrustedContentResolverAPI.ResolveCheqdCredential``: %v\n", err)
+        fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+    }
+    // response from `ResolveCheqdCredential`: CheqdResponse
+    fmt.Fprintf(os.Stdout, "Response from `TrustedContentResolverAPI.ResolveCheqdCredential`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiResolveCheqdCredentialRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **cheqdRequest** | [**CheqdRequest**](CheqdRequest.md) | Verification params | 
+
+### Return type
+
+[**CheqdResponse**](CheqdResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
 
 
 ## ResolveTrustList

@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import eu.xfsc.train.tcr.api.generated.model.CheqdRequest;
+import eu.xfsc.train.tcr.api.generated.model.CheqdResponse;
 import eu.xfsc.train.tcr.api.generated.model.Error;
 import eu.xfsc.train.tcr.api.generated.model.ResolvedDid;
 import eu.xfsc.train.tcr.api.generated.model.ResolvedDoc;
@@ -24,7 +26,9 @@ import eu.xfsc.train.tcr.api.generated.model.ResolveResponse;
 import eu.xfsc.train.tcr.api.generated.model.ResolvedTrustList;
 import eu.xfsc.train.tcr.api.generated.model.ValidateRequest;
 import eu.xfsc.train.tcr.api.generated.model.ValidateResponse;
+import eu.xfsc.train.tcr.api.generated.model.VerificationResult;
 import eu.xfsc.train.tcr.server.generated.controller.TrustedContentResolverApiDelegate;
+import eu.xfsc.train.tcr.server.model.DNSVerificationResult;
 import eu.xfsc.train.tcr.server.service.DIDResolver.DCResolveResult;
 import eu.xfsc.train.tcr.server.service.DIDResolver.DIDResolveResult;
 import eu.xfsc.train.tcr.server.service.DIDResolver.VCResolveResult;
@@ -53,6 +57,9 @@ public class ResolutionService implements TrustedContentResolverApiDelegate {
 	private TLResolver reTL;
 	@Autowired
 	private ObjectMapper jsonMapper;
+	@Autowired
+	private CheqdResolver reCheqd;
+
 
 	@Override
 	public ResponseEntity<ResolveResponse> resolveTrustList(ResolveRequest resolveRequest) {
@@ -153,6 +160,41 @@ public class ResolutionService implements TrustedContentResolverApiDelegate {
 		log.debug("validateTrustList.exit; returning result: {}", result);
 		return ResponseEntity.ok(result);
 	}
+	
+	
+	@Override
+	public ResponseEntity<CheqdResponse> resolveCheqdCredential(CheqdRequest cheqdRequest) {
+		CheqdResponse result = new CheqdResponse();
+
+		log.debug("resolveCheqdVC.enter; got request: {}", cheqdRequest);
+
+		VerificationResult finalVerificationResult = reCheqd.cheqdDIDResolver(cheqdRequest);
+		
+		DNSVerificationResult dnsVerification = reDNS.dnsResolverResult(cheqdRequest.getDnSTrustFrameworkPointers());
+		
+		finalVerificationResult.setFindingCorrespondingDNSTrustFrameworkInitiated(dnsVerification.getDnsStatus().get());
+		Set<String> didSet = dnsVerification.getDidSet();
+		
+		//log.debug("resolveCheqdVC; got root issuer: {}", responseString);
+		log.debug("resolveCheqdVC; got DNS resolver dids:{}", didSet);
+
+		
+		if (didSet.contains(finalVerificationResult.getFoundRootIssuerDID())) {
+			finalVerificationResult.setVerifyRootIssuerDIDinDNS(true);
+		} 
+		
+		
+		
+		
+		
+		if(finalVerificationResult.getFindingCorrespondingDNSTrustFrameworkInitiated() && finalVerificationResult.getVerifyRootIssuerDIDinDNS()) {
+			result.setVerificationStatus(true);
+		}
+		result.setVerificationResult(finalVerificationResult);
+
+		return ResponseEntity.ok(result);
+	}
+
 
 	private Optional<TSPCustomType> findIssuerProvider(TrustServiceStatusList trustList, String issuer) {
 		return trustList

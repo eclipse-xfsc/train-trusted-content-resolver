@@ -197,6 +197,90 @@ components:
             $ref: '#/components/schemas/ResolvedTrustList'
       required:
         - didVerified
+    CheqdRequest:
+      type: object
+      properties:
+        issuer:
+          description: 
+          type: string
+        type:
+          description: 
+          type: array
+          items:
+            type: string
+        termsofuse:
+          description: 
+          type: string
+        parentAccreditation:
+          description: 
+          type: string
+        credentialSchema:
+          description: 
+          type: string
+        DNSTrustFrameworkPointers:
+          description: list of DNSTrustFramework Pointers
+          type: array
+          items:
+            type: string
+      required:
+        - issuer
+        - type
+        - termsofuse
+        - parentAccreditation
+        - DNSTrustFrameworkPointers
+      example:
+        issuer: "did:cheqd:testnet:0fff211f-c4db-4223-a1c3-0db25c512c47"
+        type: ["VerifiableCredential", "AgentFactsCredential"]
+        termsofuse: "AttestationPolicy"
+        parentAccreditation: "did:cheqd:testnet:169753bb-71a3-4d3d-856a-02c3f8734266?resourceName=AccreditationForIssuingAgentFacts&resourceType=VerifiableAccreditationToAttest"
+        credentialSchema: "https://resolver.cheqd.net/1.0/identifiers/did:cheqd:testnet:4ef4abb6-4c99-4aa5-aaac-a3cef01f3786?resourceName=AgentFactsSchemaVCDM&resourceType=JsonSchemaValidator2020"
+        DNSTrustFrameworkPointers: 
+          - "cheqd.testtrain.trust-scheme.de"
+    VerificationResult:
+          type: object
+          properties:
+            AccreditorDIDs:
+              description: 
+              type: array
+              items:
+                type: string
+            FoundRootIssuerDID:
+              description: 
+              type: string
+            TrustFramework:
+              description: 
+              type: string
+            TrustFrameworkId:
+              description:
+              type: string
+            FindingCorrespondingDNSTrustFrameworkInitiated:
+              description: 
+              type: boolean
+              default: false
+            VerifyRootIssuerDIDinDNS:
+              description: 
+              type: boolean
+              default: false
+          required:
+            - AccreditorDIDs
+            - FoundRootIssuerDID
+            - TrustFramework
+            - TrustFrameworkId
+            - FindingCorrespondingDNSTrustFrameworkInitiated
+            - VerifyRootIssuerDIDinDNS
+    CheqdResponse:
+      type: object
+      description:
+      properties:
+        VerificationStatus:
+          description:
+          type: boolean
+          default: false
+        VerificationResult:
+          $ref: '#/components/schemas/VerificationResult'
+      required:
+        - VerificationStatus
+        - VerificationResult 
           
 tags:
   - name: TrustedContentResolver
@@ -257,5 +341,34 @@ paths:
           $ref: '#/components/responses/ClientError'
         '500':
           $ref: '#/components/responses/ServerError'
+        '510':
+          $ref: '#/components/responses/DidError'
+  /resolve-cheqd:
+    post:
+      tags:
+        - TrustedContentResolver
+      summary: Verification result based on issuer & trust scheme pointers
+      description: Returns a Verification result from TCR
+      operationId: resolveCheqdCredential
+      requestBody:
+        description: Verification params
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheqdRequest'
+        required: true
+      responses:
+        '200':
+          description: Resolved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheqdResponse'
+        '400':
+          $ref: '#/components/responses/ClientError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+        '502':
+          $ref: '#/components/responses/DnsError'
         '510':
           $ref: '#/components/responses/DidError'

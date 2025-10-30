@@ -90,3 +90,7 @@ tcr:
     cache:
       size: 0
       timeout: 1H
+
+  cheqd-resolver:
+    base-uri: https://resolver.cheqd.net/1.0/identifiers/
+
